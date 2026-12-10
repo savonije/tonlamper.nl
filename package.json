@@ -10,17 +10,18 @@
 		"astro": "astro"
 	},
 	"dependencies": {
-		"@astrojs/check": "^0.9.10",
-		"@astrojs/sitemap": "^3.7.3",
-		"@astrojs/ts-plugin": "^1.10.10",
-		"astro": "^7.1.5",
-		"prettier": "^3.5.3",
-		"prettier-plugin-astro": "^0.14.0",
-		"prettier-plugin-tailwindcss": "^0.8.0",
-		"typescript": "^5.9.3"
+		"@astrojs/check": "^0.9.12",
+		"@astrojs/sitemap": "^3.7.7",
+		"@astrojs/ts-plugin": "^1.11.0",
+		"astro": "^7.4.14",
+		"sharp": "^0.35.6",
+		"typescript": "^6.0.3"
 	},
 	"devDependencies": {
-		"@tailwindcss/vite": "^4.3.0",
-		"tailwindcss": "^4.1.7"
-	}
+		"@astrojs/compiler-rs": "^0.5.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"tailwindcss": "^4.3.5",
+		"vite-plus": "1.9.0"
+	},
+	"packageManager": "pnpm@12.28.0"
 }

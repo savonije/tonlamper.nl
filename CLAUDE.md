@@ -5,14 +5,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev       # Dev server at localhost:4321
-npm run build     # astro check (type-check) then build to ./dist/
-npm run preview   # Preview the production build
+pnpm dev           # Dev server at localhost:4321
+pnpm build         # astro check (type-check) then build to ./dist/
+pnpm preview       # Preview the production build
 ```
 
-There are no tests, and **no `format` or `type-check` script**. To type-check, run `npm run build` — `astro check` is the first half of it. To format, run `npx prettier --write <files>`.
+There are no tests, and **no `format` or `type-check` script**. To type-check, run `pnpm build` — `astro check` is the first half of it. To format, run `vp fmt` (or `vp fmt <files>`); `vp check` runs format, lint and type-aware lint on the TS in one go.
 
-Node v24 (`.nvmrc`). `.npmrc` sets `engine-strict=true` and `min-release-age=3`, so freshly published packages are refused by design.
+Node v26 (`.nvmrc`), **pnpm** (pinned via `packageManager`). `pnpm-workspace.yaml` sets `engineStrict` and `minimumReleaseAge: 4320` (3 days), so freshly published packages are refused by design. It also sets `allowBuilds: false` for esbuild and sharp, which ship prebuilt binaries and don't need their install scripts.
+
+`sharp` is a direct dependency on purpose: under pnpm's strict `node_modules`, Astro's image service can't find it otherwise and the build skips every optimised image.
 
 ## Architecture
 
@@ -90,6 +92,10 @@ Because `getImage()` is called at build time in `index.astro`, thumbnails are pr
 
 Note `@styles` is plural but the folder `src/style/` is singular.
 
-## Prettier
+## Vite+ and oxfmt
 
-Tabs, single quotes, no semicolons, no trailing commas, **80-char** width. Plugins: `prettier-plugin-astro` and `prettier-plugin-tailwindcss` — the latter sorts class lists automatically, so don't hand-order classes.
+The toolchain is **Vite+** (`vite-plus`, CLI `vp`); formatter and linter settings live in `vite.config.ts`. Astro still owns dev/build (`pnpm dev` / `pnpm build`). The `overrides` in `pnpm-workspace.yaml` swap Astro's `vite` for `@voidzero-dev/vite-plus-core`, so bump both together when upgrading `vite-plus`.
+
+Formatting is **oxfmt** (there is no Prettier): tabs, single quotes, no semicolons, no trailing commas, **80-char** width. `sortTailwindcss` sorts class lists automatically, so don't hand-order classes.
+
+oxfmt formats `.astro` through `@astrojs/compiler-rs`, which is a devDependency pinned to the range oxfmt expects. Astro's own nested copy is older, and if oxfmt resolves that one it **corrupts `<script>`/`<style>` blocks** (`</</script>`). Keep that devDependency in step with oxfmt's peer range.

@@ -31,14 +31,12 @@ const items = exposities.map(
 	</section>
 
 	<div class="border-t-ink mx-auto max-w-5xl border-t">
-		{
-			items.length > 0 ? (
-				items.map((expo, i) => <ExpositionCard {...expo} index={i} />)
-			) : (
-				<p class="text-ink-2 px-6 py-16 text-center leading-relaxed lg:py-24">
-					Op dit moment zijn er geen exposities...
-				</p>
-			)
-		}
+		{items.length > 0 ? (
+			items.map((expo, i) => <ExpositionCard {...expo} index={i} />)
+		) : (
+			<p class="text-ink-2 px-6 py-16 text-center leading-relaxed lg:py-24">
+				Op dit moment zijn er geen exposities...
+			</p>
+		)}
 	</div>
 </Layout>

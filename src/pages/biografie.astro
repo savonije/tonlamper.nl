@@ -32,24 +32,22 @@ groups.reverse()
 	</section>
 
 	<div class="mx-auto max-w-4xl pb-16">
-		{
-			groups.map((g, i) => (
-				<article
-					class={`grid grid-cols-1 gap-3 py-8 sm:grid-cols-12 sm:gap-10 lg:py-10 ${i > 0 ? 'border-t' : 'border-t-ink border-t pt-10'}`}
-					data-reveal
-				>
-					<div class="sm:col-span-3">
-						<p class="font-display text-ink-3 text-4xl font-medium tabular-nums sm:text-5xl">
-							{g.year}
-						</p>
-					</div>
-					<div class="text-ink space-y-3 leading-relaxed sm:col-span-9">
-						{g.items.map((text) => (
-							<p class="text-pretty">{text}</p>
-						))}
-					</div>
-				</article>
-			))
-		}
+		{groups.map((g, i) => (
+			<article
+				class={`grid grid-cols-1 gap-3 py-8 sm:grid-cols-12 sm:gap-10 lg:py-10 ${i > 0 ? 'border-t' : 'border-t-ink border-t pt-10'}`}
+				data-reveal
+			>
+				<div class="sm:col-span-3">
+					<p class="font-display text-ink-3 text-4xl font-medium tabular-nums sm:text-5xl">
+						{g.year}
+					</p>
+				</div>
+				<div class="text-ink space-y-3 leading-relaxed sm:col-span-9">
+					{g.items.map((text) => (
+						<p class="text-pretty">{text}</p>
+					))}
+				</div>
+			</article>
+		))}
 	</div>
 </Layout>

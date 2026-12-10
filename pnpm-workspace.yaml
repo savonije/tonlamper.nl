@@ -1,0 +1,10 @@
+engineStrict: true
+minimumReleaseAge: 4320
+
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+
+# Both ship prebuilt platform binaries; their install scripts aren't needed.
+allowBuilds:
+  esbuild: false
+  sharp: false

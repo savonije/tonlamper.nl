@@ -27,20 +27,18 @@ const isActive = (href: string) =>
 </div>
 
 <nav data-menu class="main-menu closed" aria-label="Hoofdmenu">
-	{
-		links.map((link, i) => (
-			<a
-				href={link.href}
-				class:list={[{ 'is-active': isActive(link.href) }]}
-				aria-current={isActive(link.href) ? 'page' : undefined}
-			>
-				<span class="menu-no" aria-hidden="true">
-					{String(i + 1).padStart(2, '0')}
-				</span>
-				<span class="menu-label">{link.label}</span>
-			</a>
-		))
-	}
+	{links.map((link, i) => (
+		<a
+			href={link.href}
+			class:list={[{ 'is-active': isActive(link.href) }]}
+			aria-current={isActive(link.href) ? 'page' : undefined}
+		>
+			<span class="menu-no" aria-hidden="true">
+				{String(i + 1).padStart(2, '0')}
+			</span>
+			<span class="menu-label">{link.label}</span>
+		</a>
+	))}
 
 	<button
 		type="button"

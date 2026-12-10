@@ -51,70 +51,73 @@ const navClass =
 	data-reveal
 >
 	<div class={wrapperClass}>
-		{
-			hasImage && (
-				<div class={`lg:col-span-7 ${isReversed ? 'lg:order-2' : ''}`}>
-					<div class="border-line-2 relative overflow-hidden border" data-carousel>
-						<div
-							class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
-							data-track
-							tabindex={hasCarousel ? 0 : undefined}
-							role={hasCarousel ? 'group' : undefined}
-							aria-label={hasCarousel ? `${title} — afbeeldingen` : undefined}
-						>
-							{images.map((img, i) => (
-								<div class="w-full flex-none snap-start">
-									<Image
-										src={img.src}
-										sizes="(min-width: 1024px) 58vw, 100vw"
-										quality={80}
-										loading={i === 0 ? 'eager' : 'lazy'}
-										alt={img.alt || title}
-										class="block h-auto w-full"
-									/>
-								</div>
-							))}
-						</div>
-
-						{hasCarousel && (
-							<>
-								<button
-									type="button"
-									class={`${navClass} left-3`}
-									data-prev
-									aria-label="Vorige afbeelding"
-								>
-									&larr;
-								</button>
-								<button
-									type="button"
-									class={`${navClass} right-3`}
-									data-next
-									aria-label="Volgende afbeelding"
-								>
-									&rarr;
-								</button>
-
-								<div class="absolute inset-x-0 bottom-3.5 flex justify-center gap-2">
-									{images.map((_, i) => (
-										<button
-											type="button"
-											class="h-2.5 w-2.5 cursor-pointer rounded-full border-paper border bg-transparent p-0 shadow-[0_0_0_1px_var(--color-line)] transition-transform aria-[current=true]:scale-110 aria-[current=true]:bg-paper focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-											data-dot
-											aria-current={i === 0 ? 'true' : 'false'}
-											aria-label={`Ga naar afbeelding ${i + 1}`}
-										/>
-									))}
-								</div>
-							</>
-						)}
+		{hasImage && (
+			<div class={`lg:col-span-7 ${isReversed ? 'lg:order-2' : ''}`}>
+				<div
+					class="border-line-2 relative overflow-hidden border"
+					data-carousel
+				>
+					<div
+						class="focus-visible:outline-accent flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto scroll-smooth focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+						data-track
+						tabindex={hasCarousel ? 0 : undefined}
+						role={hasCarousel ? 'group' : undefined}
+						aria-label={hasCarousel ? `${title} — afbeeldingen` : undefined}
+					>
+						{images.map((img, i) => (
+							<div class="w-full flex-none snap-start">
+								<Image
+									src={img.src}
+									sizes="(min-width: 1024px) 58vw, 100vw"
+									quality={80}
+									loading={i === 0 ? 'eager' : 'lazy'}
+									alt={img.alt || title}
+									class="block h-auto w-full"
+								/>
+							</div>
+						))}
 					</div>
+
+					{hasCarousel && (
+						<>
+							<button
+								type="button"
+								class={`${navClass} left-3`}
+								data-prev
+								aria-label="Vorige afbeelding"
+							>
+								&larr;
+							</button>
+							<button
+								type="button"
+								class={`${navClass} right-3`}
+								data-next
+								aria-label="Volgende afbeelding"
+							>
+								&rarr;
+							</button>
+
+							<div class="absolute inset-x-0 bottom-3.5 flex justify-center gap-2">
+								{images.map((_, i) => (
+									<button
+										type="button"
+										class="border-paper aria-[current=true]:bg-paper focus-visible:outline-accent h-2.5 w-2.5 cursor-pointer rounded-full border bg-transparent p-0 shadow-[0_0_0_1px_var(--color-line)] transition-transform focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=true]:scale-110"
+										data-dot
+										aria-current={i === 0 ? 'true' : 'false'}
+										aria-label={`Ga naar afbeelding ${i + 1}`}
+									/>
+								))}
+							</div>
+						</>
+					)}
 				</div>
-			)
-		}
+			</div>
+		)}
 
 		<div class={contentClass}>
-			<p class={`eyebrow mb-5 ${hasImage ? '' : 'justify-center'}`}>Expositie</p>
+			<p class={`eyebrow mb-5 ${hasImage ? '' : 'justify-center'}`}>
+				Expositie
+			</p>
 			<h2 class="lg:text-display mb-9 text-3xl leading-tight">{title}</h2>
 
 			<dl class={metaClass}>
@@ -126,32 +129,28 @@ const navClass =
 					<dt class="mono-label mb-2">{locationLabel}</dt>
 					<dd class="text-ink leading-relaxed">{location}</dd>
 				</div>
-				{
-					description && (
-						<div class="border-t pt-4">
-							<dd class="text-ink-2 leading-relaxed">{description}</dd>
-						</div>
-					)
-				}
+				{description && (
+					<div class="border-t pt-4">
+						<dd class="text-ink-2 leading-relaxed">{description}</dd>
+					</div>
+				)}
 			</dl>
 
-			{
-				linkUrl && (
-					<a
-						href={linkUrl}
-						target="_blank"
-						class="text-2xs tracking-label hover:text-accent hover:border-accent border-ink group inline-flex items-center gap-3 border-b pb-1 font-mono uppercase no-underline! transition-colors duration-300"
+			{linkUrl && (
+				<a
+					href={linkUrl}
+					target="_blank"
+					class="text-2xs tracking-label hover:text-accent hover:border-accent border-ink group inline-flex items-center gap-3 border-b pb-1 font-mono uppercase no-underline! transition-colors duration-300"
+				>
+					<span>{linkText}</span>
+					<span
+						aria-hidden="true"
+						class="transition-transform duration-300 group-hover:translate-x-1.5"
 					>
-						<span>{linkText}</span>
-						<span
-							aria-hidden="true"
-							class="transition-transform duration-300 group-hover:translate-x-1.5"
-						>
-							&rarr;
-						</span>
-					</a>
-				)
-			}
+						&rarr;
+					</span>
+				</a>
+			)}
 		</div>
 	</div>
 </article>
@@ -165,7 +164,9 @@ const navClass =
 		if (!track) return
 
 		const slides = Array.from(track.children)
-		const dots = Array.from(carousel.querySelectorAll<HTMLElement>('[data-dot]'))
+		const dots = Array.from(
+			carousel.querySelectorAll<HTMLElement>('[data-dot]')
+		)
 		if (slides.length < 2) return
 
 		let active = 0

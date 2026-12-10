@@ -20,38 +20,34 @@ const media = (await getCollection('media')).sort(
 		</p>
 	</section>
 
-	<div
-		class="border-t-ink grid gap-x-10 gap-y-12 border-t pt-12 sm:grid-cols-2"
-	>
-		{
-			media.map(({ data: item }, i) => (
-				<article
-					class="group"
-					data-reveal
-					style={`transition-delay: ${(i % 2) * 80}ms`}
-				>
-					<a href={item.url} target="_blank" class="block no-underline!">
-						<div class="border-line-2 mb-5 overflow-hidden border">
-							<Image
-								src={getAssetImage(`/images/in-de-media/${item.image.src}`)}
-								alt={item.image.alt}
-								sizes="(min-width: 640px) 50vw, 100vw"
-								quality={72}
-								class="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-							/>
-						</div>
-						<div class="mono-label mb-2 flex items-center gap-2">
-							<span>{item.date}</span>
-							<span aria-hidden="true">&middot;</span>
-							<span>{item.outlet}</span>
-						</div>
-						<h2 class="group-hover:text-accent mb-2 text-2xl transition-colors">
-							{item.title}
-						</h2>
-						<div class="text-ink-3 text-sm">&copy; {item.image.credit}</div>
-					</a>
-				</article>
-			))
-		}
+	<div class="border-t-ink grid gap-x-10 gap-y-12 border-t pt-12 sm:grid-cols-2">
+		{media.map(({ data: item }, i) => (
+			<article
+				class="group"
+				data-reveal
+				style={`transition-delay: ${(i % 2) * 80}ms`}
+			>
+				<a href={item.url} target="_blank" class="block no-underline!">
+					<div class="border-line-2 mb-5 overflow-hidden border">
+						<Image
+							src={getAssetImage(`/images/in-de-media/${item.image.src}`)}
+							alt={item.image.alt}
+							sizes="(min-width: 640px) 50vw, 100vw"
+							quality={72}
+							class="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+						/>
+					</div>
+					<div class="mono-label mb-2 flex items-center gap-2">
+						<span>{item.date}</span>
+						<span aria-hidden="true">&middot;</span>
+						<span>{item.outlet}</span>
+					</div>
+					<h2 class="group-hover:text-accent mb-2 text-2xl transition-colors">
+						{item.title}
+					</h2>
+					<div class="text-ink-3 text-sm">&copy; {item.image.credit}</div>
+				</a>
+			</article>
+		))}
 	</div>
 </Layout>

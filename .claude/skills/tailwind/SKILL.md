@@ -1,14 +1,14 @@
 ---
 name: tailwind
 description: >-
-    Use whenever writing or editing Tailwind utility classes in this repo's .astro,
-    .vue, or .css files. This is a Tailwind v4 project (config lives in CSS, not
-    tailwind.config.mjs) — the theme is defined in an `@theme` block in
-    src/style/base.css. Enforces using the project's EXISTING theme tokens (the
-    paper/ink palette, accent, custom text sizes, tracking) and the standard utility
-    scale instead of inventing arbitrary values or hardcoding hex. Don't assume or
-    make up tokens: look them up in src/style/base.css or add them to the `@theme`
-    block.
+  Use whenever writing or editing Tailwind utility classes in this repo's .astro,
+  .vue, or .css files. This is a Tailwind v4 project (config lives in CSS, not
+  tailwind.config.mjs) — the theme is defined in an `@theme` block in
+  src/style/base.css. Enforces using the project's EXISTING theme tokens (the
+  paper/ink palette, accent, custom text sizes, tracking) and the standard utility
+  scale instead of inventing arbitrary values or hardcoding hex. Don't assume or
+  make up tokens: look them up in src/style/base.css or add them to the `@theme`
+  block.
 ---
 
 # Tailwind conventions for this project
@@ -32,11 +32,11 @@ reach for them first, every time.
 - **Alias:** `@styles/*` → `src/style/*` (note: alias is plural, the folder is singular
   `style/`). Component `<style>` blocks that need utilities pull them in with
   `@reference '@styles/base.css'` (see `Menu.astro`, `Portfolio.vue`).
-- **Prettier** uses **tabs**, single quotes, no semicolons, no trailing commas, 80-char
-  width, with `prettier-plugin-astro` + `prettier-plugin-tailwindcss`. The tailwind
-  plugin **sorts class lists automatically** — don't hand-order classes.
-- **There is no `format` or `type-check` npm script.** Run `npx prettier --write <files>`
-  to sort/format, and `npm run build` (which runs `astro check` then builds) to
+- **oxfmt** (via Vite+, configured in `vite.config.ts`) uses **tabs**, single quotes, no
+  semicolons, no trailing commas, 80-char width, with `sortTailwindcss` on. It
+  **sorts class lists automatically** — don't hand-order classes.
+- **There is no `format` or `type-check` package script.** Run `vp fmt <files>`
+  to sort/format, and `pnpm build` (which runs `astro check` then builds) to
   type-check and confirm the CSS compiles.
 
 ## 1. Use scale utilities, not arbitrary px
@@ -68,7 +68,8 @@ the named utility they generate — and **never fall back to the default palette
 
 ```html
 <!-- ✅ -->
-class="bg-paper text-ink border-line-2 text-accent font-mono text-2xs tracking-label"
+class="bg-paper text-ink border-line-2 text-accent font-mono text-2xs
+tracking-label"
 <!-- ❌ -->
 class="bg-white text-[#16161a] border-black text-[#002fa7]"
 ```
@@ -157,4 +158,4 @@ them.
 3. Reach for the scale utility or theme token. Only fall back to `[arbitrary]` when
    nothing fits; prefer adding a token to `@theme` for anything recurring.
 4. Use Tailwind responsive breakpoints (`sm/md/lg/xl`) for layout.
-5. Run `npx prettier --write <files>` (sorts classes) and `npm run build` after edits.
+5. Run `vp fmt <files>` (sorts classes) and `pnpm build` after edits.

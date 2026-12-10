@@ -42,48 +42,42 @@ const works = await Promise.all(
 ---
 
 <Layout title="Ton Lamper">
-	<section
-		class="flex min-h-[64vh] flex-col items-center justify-center py-[clamp(48px,9vw,120px)] text-center"
-	>
+	<section class="flex min-h-[64vh] flex-col items-center justify-center py-[clamp(48px,9vw,120px)] text-center">
 		<p class="eyebrow mb-8">Grafisch kunstenaar — Nederland</p>
 		<h1 class="font-display mb-10 text-[clamp(52px,13vw,132px)] font-medium">
 			Ton Lamper
 		</h1>
-		<p
-			class="text-ink-2 mx-auto max-w-[40ch] text-[clamp(19px,2vw,25px)] leading-relaxed text-pretty"
-		>
+		<p class="text-ink-2 mx-auto max-w-[40ch] text-[clamp(19px,2vw,25px)] leading-relaxed text-pretty">
 			Een reservoir van beelden met groot contrast — figuratie, anatomie en
 			kunsthistorie, gemonteerd als een filmische beeldenstroom.
 		</p>
-		<div class="mono-label mt-14" aria-hidden="true">werk &darr;</div>
+		<div class="mono-label mt-14" aria-hidden="true">
+			werk &darr;
+		</div>
 	</section>
 
-	{
-		featured.length > 0 && (
-			<section class="pt-[clamp(40px,6vw,80px)]">
-				<div class="border-b-ink mb-[clamp(28px,4vw,44px)] flex items-baseline justify-between border-b pb-3.5">
-					<p class="eyebrow">Uitgelicht</p>
-					<span class="mono-label">{featured.length} werken</span>
-				</div>
+	{featured.length > 0 && (
+		<section class="pt-[clamp(40px,6vw,80px)]">
+			<div class="border-b-ink mb-[clamp(28px,4vw,44px)] flex items-baseline justify-between border-b pb-3.5">
+				<p class="eyebrow">Uitgelicht</p>
+				<span class="mono-label">{featured.length} werken</span>
+			</div>
 
-				<div class="grid grid-cols-1 gap-x-[clamp(28px,4vw,56px)] gap-y-[clamp(48px,6vw,84px)] sm:grid-cols-2 lg:grid-cols-3">
-					{featured.map((work, index) => (
-						<WorkCard
-							work={work}
-							index={index}
-							eager={index < 3}
-							headingClass="text-[clamp(28px,3vw,38px)]"
-						/>
-					))}
-				</div>
-			</section>
-		)
-	}
+			<div class="grid grid-cols-1 gap-x-[clamp(28px,4vw,56px)] gap-y-[clamp(48px,6vw,84px)] sm:grid-cols-2 lg:grid-cols-3">
+				{featured.map((work, index) => (
+					<WorkCard
+						work={work}
+						index={index}
+						eager={index < 3}
+						headingClass="text-[clamp(28px,3vw,38px)]"
+					/>
+				))}
+			</div>
+		</section>
+	)}
 
 	<section class="pt-[clamp(40px,6vw,80px)] pb-4">
-		<div
-			class="border-b-ink mb-[clamp(28px,4vw,44px)] flex items-baseline justify-between border-b pb-3.5"
-		>
+		<div class="border-b-ink mb-[clamp(28px,4vw,44px)] flex items-baseline justify-between border-b pb-3.5">
 			<p class="eyebrow">Werk</p>
 			<span class="mono-label">
 				<span data-count>{works.length}</span> werken
@@ -105,29 +99,23 @@ const works = await Promise.all(
 			>
 				Alles
 			</button>
-			{
-				categories.map((cat) => (
-					<button
-						type="button"
-						class="filter-btn"
-						data-filter-btn
-						data-cat={cat}
-						aria-pressed="false"
-					>
-						{cat}
-					</button>
-				))
-			}
+			{categories.map((cat) => (
+				<button
+					type="button"
+					class="filter-btn"
+					data-filter-btn
+					data-cat={cat}
+					aria-pressed="false"
+				>
+					{cat}
+				</button>
+			))}
 		</div>
 
-		<div
-			class="grid grid-cols-1 gap-x-[clamp(28px,4vw,56px)] gap-y-[clamp(48px,6vw,84px)] sm:grid-cols-2 lg:grid-cols-3"
-		>
-			{
-				works.map((work, index) => (
-					<WorkCard work={work} index={index} eager={index < 6} withCats />
-				))
-			}
+		<div class="grid grid-cols-1 gap-x-[clamp(28px,4vw,56px)] gap-y-[clamp(48px,6vw,84px)] sm:grid-cols-2 lg:grid-cols-3">
+			{works.map((work, index) => (
+				<WorkCard work={work} index={index} eager={index < 6} withCats />
+			))}
 		</div>
 	</section>
 </Layout>

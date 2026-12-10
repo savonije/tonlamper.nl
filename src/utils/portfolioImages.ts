@@ -15,7 +15,9 @@ export function getPortfolioImage(jsonPath: string): ImageMetadata {
 	const mod = images[key]
 
 	if (!mod) {
-		throw new Error(`Portfolio image not found for "${jsonPath}" (looked for "${key}")`)
+		throw new Error(
+			`Portfolio image not found for "${jsonPath}" (looked for "${key}")`
+		)
 	}
 
 	return mod.default
