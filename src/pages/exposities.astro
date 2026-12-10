@@ -4,21 +4,29 @@ import ExpositionCard from '@components/ExpositionCard.astro'
 import { getCollection } from 'astro:content'
 import { getAssetImage } from '@utils/assetImages'
 
-const exposities = (await getCollection('expositions')).sort(
-	(a, b) => Number(a.id) - Number(b.id)
-)
+const today = new Date().toISOString().slice(0, 10)
+const year = today.slice(0, 4)
 
-const items = exposities.map(
-	({ data: { imageSrc, imageAlt, images, ...rest } }) => {
-		const sources =
-			images ?? (imageSrc ? [{ src: imageSrc, alt: imageAlt }] : [])
+const exposities = (
+	await getCollection(
+		'expositions',
+		({ data }) => data.endDate >= today || data.endDate.startsWith(year)
+	)
+).sort((a, b) => Number(a.id) - Number(b.id))
 
-		return {
-			...rest,
-			images: sources.map(({ src, alt }) => ({ src: getAssetImage(src), alt }))
-		}
+const toItem = ({
+	data: { imageSrc, imageAlt, images, ...rest }
+}: (typeof exposities)[number]) => {
+	const sources = images ?? (imageSrc ? [{ src: imageSrc, alt: imageAlt }] : [])
+
+	return {
+		...rest,
+		images: sources.map(({ src, alt }) => ({ src: getAssetImage(src), alt }))
 	}
-)
+}
+
+const items = exposities.filter((e) => e.data.endDate >= today).map(toItem)
+const pastItems = exposities.filter((e) => e.data.endDate < today).map(toItem)
 ---
 
 <Layout title="Ton Lamper - Exposities">
@@ -39,4 +47,23 @@ const items = exposities.map(
 			</p>
 		)}
 	</div>
+
+	{pastItems.length > 0 && (
+		<details class="group border-t-ink mx-auto max-w-5xl border-t pt-12">
+			<summary class="btn focus-visible:outline-accent mx-auto flex! w-fit cursor-pointer list-none gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+				<span>Afgelopen exposities in {year}</span>
+				<span
+					aria-hidden="true"
+					class="transition-transform duration-300 group-open:rotate-180"
+				>
+					&darr;
+				</span>
+			</summary>
+			<div>
+				{pastItems.map((expo, i) => (
+					<ExpositionCard {...expo} index={i} />
+				))}
+			</div>
+		</details>
+	)}
 </Layout>

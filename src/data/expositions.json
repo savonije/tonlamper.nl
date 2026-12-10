@@ -3,6 +3,7 @@
 		"title": "Groepsexpositie Magdalena’s Kunstkerk",
 		"location": "Grote of Maria Magdalenakerk te Goes",
 		"date": "7 augustus – 12 september, 1100 – 17.00 uur",
+		"endDate": "2026-09-12",
 		"linkUrl": "https://www.grotekerkgoes.nl/",
 		"images": [
 			{
@@ -19,6 +20,7 @@
 		"title": "Grafiekbeurs in de Kloostergangen",
 		"description": "Toegang is gratis.",
 		"location": "Abdij Middelburg",
-		"date": "zaterdag 19 september, 11:00 - 17:00"
+		"date": "zaterdag 19 september, 11:00 - 17:00",
+		"endDate": "2026-09-19"
 	}
 ]
