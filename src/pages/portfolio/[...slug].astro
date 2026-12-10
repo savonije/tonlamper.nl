@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets'
+import { Image, getImage } from 'astro:assets'
 import { getCollection } from 'astro:content'
 import Layout from '@layouts/Layout.astro'
 import { getPortfolioImage } from '@utils/portfolioImages'
@@ -18,6 +18,21 @@ export async function getStaticPaths() {
 const { name, images, text } = Astro.props
 const { slug } = Astro.params
 const title = `Ton Lamper - ${name}`
+const isRow = images.length > 1
+
+// Large webp per image for the lightbox, capped so a print scan doesn't ship raw
+const works = await Promise.all(
+	images.map(async (image) => {
+		const img = getPortfolioImage(image)
+		const full = await getImage({
+			src: img,
+			width: Math.min(img.width, 2400),
+			quality: 80,
+			format: 'webp'
+		})
+		return { img, full: full.src }
+	})
+)
 ---
 
 <Layout title={title}>
@@ -45,14 +60,25 @@ const title = `Ton Lamper - ${name}`
 		/>
 	)}
 
-	<div class="flex flex-wrap items-start justify-center gap-8">
-		{images.map((image, i) => {
-			const img = getPortfolioImage(image)
-			return (
-				<figure
-					class="border-line-2 bg-paper/40 border p-2"
-					data-reveal
-					style={`transition-delay: ${i * 70}ms`}
+	<div
+		class={
+			isRow
+				? 'mx-[calc(50%-50vw)] flex cursor-grab [scrollbar-width:none] gap-8 overflow-x-auto overscroll-x-contain px-6 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+				: 'flex justify-center'
+		}
+		data-drag={isRow || undefined}
+	>
+		{works.map(({ img, full }, i) => (
+			<figure
+				class="border-line-2 bg-paper/40 flex-none border p-2"
+				data-reveal
+				style={`transition-delay: ${i * 70}ms`}
+			>
+				<button
+					type="button"
+					class="focus-visible:outline-accent block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2"
+					data-full={full}
+					aria-label={`${name} vergroten`}
 				>
 					<Image
 						src={img}
@@ -61,13 +87,43 @@ const title = `Ton Lamper - ${name}`
 						quality={72}
 						format="webp"
 						layout="none"
-						class="block h-auto max-h-[800px] w-auto"
+						draggable="false"
+						class={
+							isRow
+								? 'block h-[min(70vh,720px)] w-auto'
+								: 'block h-auto max-h-[800px] w-auto'
+						}
 						transition:name={i === 0 ? `art-${slug}` : undefined}
 					/>
-				</figure>
-			)
-		})}
+				</button>
+			</figure>
+		))}
 	</div>
+
+	{isRow && (
+		<div class="mx-auto mt-6 max-w-xs text-center" data-reveal>
+			<div class="bg-line h-0.5">
+				<div class="bg-accent h-full origin-left" data-progress />
+			</div>
+			<p class="text-2xs text-ink-3 mt-3 mb-0 font-mono">
+				{images.length} delen
+			</p>
+		</div>
+	)}
+
+	<dialog
+		class="bg-ink/95 m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out p-0 opacity-0 transition-all transition-discrete duration-300 backdrop:bg-transparent open:grid open:place-items-center open:opacity-100 starting:open:opacity-0"
+		data-lightbox
+	>
+		<img alt="" class="max-h-[92dvh] max-w-[92vw] object-contain" />
+		<button
+			type="button"
+			class="mono-label text-paper hover:text-paper absolute top-5 right-6 cursor-pointer"
+			aria-label="Sluiten"
+		>
+			Sluiten &times;
+		</button>
+	</dialog>
 
 	<p class="container-narrow text-ink/60 mt-16 text-center text-sm" data-reveal>
 		Al het werk is te koop. Voor meer informatie{' '}
@@ -93,4 +149,118 @@ const title = `Ton Lamper - ${name}`
 	.prose-body :global(p) {
 		@apply mb-4;
 	}
+	/* Lock page scroll while the lightbox is open */
+	:global(body:has(dialog[open])) {
+		@apply overflow-hidden;
+	}
 </style>
+
+<script>
+	const initDrag = (track: HTMLElement) => {
+		if (track.dataset.init) return
+		track.dataset.init = 'true'
+
+		const progress =
+			track.parentElement?.querySelector<HTMLElement>('[data-progress]')
+		const syncProgress = () => {
+			const max = track.scrollWidth - track.clientWidth
+			if (progress)
+				progress.style.transform = `scaleX(${max > 0 ? track.scrollLeft / max : 1})`
+		}
+		track.addEventListener('scroll', syncProgress, { passive: true })
+		syncProgress()
+
+		// Mouse drag with momentum; touch and trackpads keep native scrolling.
+		let startX = 0
+		let startScroll = 0
+		let lastX = 0
+		let lastT = 0
+		let velocity = 0
+		let dragging = false
+		let moved = false
+		let frame = 0
+
+		const glide = () => {
+			velocity *= 0.95
+			track.scrollLeft -= velocity
+			if (Math.abs(velocity) > 0.3) frame = requestAnimationFrame(glide)
+		}
+
+		track.addEventListener('pointerdown', (e) => {
+			if (e.pointerType !== 'mouse' || e.button !== 0) return
+			cancelAnimationFrame(frame)
+			dragging = true
+			moved = false
+			startX = lastX = e.clientX
+			startScroll = track.scrollLeft
+			lastT = e.timeStamp
+			velocity = 0
+		})
+
+		track.addEventListener('pointermove', (e) => {
+			if (!dragging) return
+			if (!moved && Math.abs(e.clientX - startX) > 5) {
+				moved = true
+				track.setPointerCapture(e.pointerId)
+			}
+			if (!moved) return
+			const dt = Math.max(e.timeStamp - lastT, 1)
+			// px per 16ms frame, so the glide loop can reuse it directly
+			velocity = ((e.clientX - lastX) / dt) * 16
+			lastX = e.clientX
+			lastT = e.timeStamp
+			track.scrollLeft = startScroll - (e.clientX - startX)
+		})
+
+		const release = () => {
+			if (!dragging) return
+			dragging = false
+			if (
+				moved &&
+				!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			)
+				frame = requestAnimationFrame(glide)
+		}
+		track.addEventListener('pointerup', release)
+		track.addEventListener('pointercancel', release)
+
+		// A drag must not also open the lightbox
+		track.addEventListener(
+			'click',
+			(e) => {
+				if (moved) {
+					e.preventDefault()
+					e.stopPropagation()
+					moved = false
+				}
+			},
+			true
+		)
+	}
+
+	const initLightbox = () => {
+		const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')
+		if (!dialog || dialog.dataset.init) return
+		dialog.dataset.init = 'true'
+		const img = dialog.querySelector('img')!
+
+		document.querySelectorAll<HTMLElement>('[data-full]').forEach((btn) =>
+			btn.addEventListener('click', () => {
+				img.src = btn.dataset.full!
+				img.alt = btn.querySelector('img')?.alt ?? ''
+				dialog.showModal()
+			})
+		)
+		// Any click (image, backdrop or close button) closes it
+		dialog.addEventListener('click', () => dialog.close())
+		// Drop the image after the fade-out so the next open doesn't flash it
+		dialog.addEventListener('close', () =>
+			setTimeout(() => dialog.open || img.removeAttribute('src'), 300)
+		)
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		document.querySelectorAll<HTMLElement>('[data-drag]').forEach(initDrag)
+		initLightbox()
+	})
+</script>
