@@ -18,7 +18,7 @@ const aspectClass = ({ width, height }: { width: number; height: number }) => {
 
 const toCard = async (entry: CollectionEntry<'artworks'>, maxWidth: number) => {
 	const { slug, name, category, images } = entry.data
-	const src = getPortfolioImage(images[0])
+	const src = getPortfolioImage(images[0].src)
 	const width = Math.min(src.width, maxWidth)
 	const thumb = await getImage({ src, width, quality: 72, format: 'webp' })
 	return {

@@ -22,15 +22,15 @@ const isRow = images.length > 1
 
 // Large webp per image for the lightbox, capped so a print scan doesn't ship raw
 const works = await Promise.all(
-	images.map(async (image) => {
-		const img = getPortfolioImage(image)
+	images.map(async ({ src, title, text }) => {
+		const img = getPortfolioImage(src)
 		const full = await getImage({
 			src: img,
 			width: Math.min(img.width, 2400),
 			quality: 80,
 			format: 'webp'
 		})
-		return { img, full: full.src }
+		return { img, full: full.src, title, text }
 	})
 )
 ---
@@ -63,12 +63,12 @@ const works = await Promise.all(
 	<div
 		class={
 			isRow
-				? 'mx-[calc(50%-50vw)] flex cursor-grab [scrollbar-width:none] gap-8 overflow-x-auto overscroll-x-contain px-6 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+				? 'mx-[calc(50%-50vw)] flex cursor-grab [scrollbar-width:none] items-start gap-8 overflow-x-auto overscroll-x-contain px-6 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
 				: 'flex justify-center'
 		}
 		data-drag={isRow || undefined}
 	>
-		{works.map(({ img, full }, i) => (
+		{works.map(({ img, full, title, text }, i) => (
 			<figure
 				class="border-line-2 bg-paper/40 flex-none border p-2"
 				data-reveal
@@ -78,11 +78,12 @@ const works = await Promise.all(
 					type="button"
 					class="focus-visible:outline-accent block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2"
 					data-full={full}
-					aria-label={`${name} vergroten`}
+					data-title={title}
+					aria-label={`${title ?? name} vergroten`}
 				>
 					<Image
 						src={img}
-						alt={name}
+						alt={title ?? name}
 						height={Math.min(img.height, 1200)}
 						quality={72}
 						format="webp"
@@ -96,6 +97,19 @@ const works = await Promise.all(
 						transition:name={i === 0 ? `art-${slug}` : undefined}
 					/>
 				</button>
+				{(title || text) && (
+					// w-0 + min-w-full: the caption wraps to the image's width
+					// instead of stretching the figure
+					<figcaption class="mt-4 mb-2 w-0 min-w-full px-2">
+						{title && <h2 class="mb-2 text-2xl">{title}</h2>}
+						{text && (
+							<div
+								class="prose-body text-ink-2 text-base leading-relaxed text-pretty"
+								set:html={text}
+							/>
+						)}
+					</figcaption>
+				)}
 			</figure>
 		))}
 	</div>
@@ -115,7 +129,12 @@ const works = await Promise.all(
 		class="bg-ink/95 m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out p-0 opacity-0 transition-all transition-discrete duration-300 backdrop:bg-transparent open:grid open:place-items-center open:opacity-100 starting:open:opacity-0"
 		data-lightbox
 	>
-		<img alt="" class="max-h-[92dvh] max-w-[92vw] object-contain" />
+		<!-- Column flex with a max height: the image shrinks to make room for the
+			title, which hides itself when empty -->
+		<figure class="m-0 flex max-h-[92dvh] max-w-[92vw] flex-col items-center">
+			<img alt="" class="min-h-0 max-w-full object-contain" />
+			<figcaption class="font-display text-paper mt-4 text-center text-2xl empty:hidden" />
+		</figure>
 		<button
 			type="button"
 			class="mono-label text-paper hover:text-paper absolute top-5 right-6 cursor-pointer"
@@ -243,11 +262,13 @@ const works = await Promise.all(
 		if (!dialog || dialog.dataset.init) return
 		dialog.dataset.init = 'true'
 		const img = dialog.querySelector('img')!
+		const caption = dialog.querySelector('figcaption')!
 
 		document.querySelectorAll<HTMLElement>('[data-full]').forEach((btn) =>
 			btn.addEventListener('click', () => {
 				img.src = btn.dataset.full!
 				img.alt = btn.querySelector('img')?.alt ?? ''
+				caption.textContent = btn.dataset.title ?? ''
 				dialog.showModal()
 			})
 		)

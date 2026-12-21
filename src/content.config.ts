@@ -8,7 +8,19 @@ const artworks = defineCollection({
 	loader: file('src/data/artworks.json'),
 	schema: z.object({
 		name: z.string(),
-		images: z.array(z.string()),
+		// A plain path, or an object to give one work in a series its own title
+		// and description (raw HTML, like `text`). Strings are lifted to objects
+		// so consumers always read `src`.
+		images: z.array(
+			z.preprocess(
+				(image) => (typeof image === 'string' ? { src: image } : image),
+				z.object({
+					src: z.string(),
+					title: z.string().optional(),
+					text: z.string().optional()
+				})
+			)
+		),
 		category: z.array(z.string()).nullable(),
 		featured: z.boolean().default(false),
 		slug: z.string(),
