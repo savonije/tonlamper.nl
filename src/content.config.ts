@@ -46,14 +46,10 @@ const expositions = defineCollection({
 		endDate: z.iso.date(),
 		linkUrl: z.string().optional(),
 		linkText: z.string().optional(),
-		imageSrc: z.string().optional(),
-		imageAlt: z.string().optional(),
 		images: z
 			.array(z.object({ src: z.string(), alt: z.string().optional() }))
 			.optional(),
-		description: z.string().optional(),
-		locationLabel: z.string().optional(),
-		dateLabel: z.string().optional()
+		description: z.string().optional()
 	})
 })
 

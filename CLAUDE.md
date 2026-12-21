@@ -43,10 +43,9 @@ Techniques live in `src/utils/constants.ts` as `categories = ['ets', 'lino', 'ru
 
 ### Images: JSON paths are indirect
 
-JSON data stores web-ish paths like `/images/portfolio/atlas.jpg`, but the files actually live in `src/assets/` so Astro's build pipeline can optimise them. Two helpers bridge the gap using eager `import.meta.glob` maps, and **throw at build time** on a miss (a typo in JSON fails the build rather than shipping a broken image):
+JSON data stores web-ish paths like `/images/portfolio/atlas.jpg`, but the files actually live in `src/assets/` so Astro's build pipeline can optimise them. One helper bridges the gap with an eager `import.meta.glob` map, and **throw at build time** on a miss (a typo in JSON fails the build rather than shipping a broken image):
 
-- `@utils/portfolioImages` → `getPortfolioImage()`, rewrites `/images/portfolio/` → `/src/assets/portfolio/`
-- `@utils/assetImages` → `getAssetImage()`, rewrites `/images/` → `/src/assets/` (covers `exposities/` and `in-de-media/`)
+- `@utils/assetImages` → `getAssetImage()`, rewrites `/images/` → `/src/assets/` (covers `portfolio/`, `exposities/` and `in-de-media/`)
 
 Watch the inconsistency: `expositions.json` stores a **full path** (`/images/exposities/foo.webp`), while `media.json` stores a **bare filename** (`beatfm.avif`) that `in-de-media.astro` prefixes with `/images/in-de-media/` at the call site.
 
@@ -56,10 +55,7 @@ Watch the inconsistency: `expositions.json` stores a **full path** (`/images/exp
 
 Pages are conventional `src/pages/*.astro`. The only dynamic route is `src/pages/portfolio/[...slug].astro`, whose `getStaticPaths()` maps over `getCollection('artworks')` using each record's `slug`.
 
-**The portfolio grid is on the homepage (`/`), not `/portfolio`.** `index.astro` renders the hero, the `featured` grid, and the full filterable grid. Two consequences to know:
-
-- There is no `src/pages/portfolio/index.astro`, so **`/portfolio` 404s** — yet the breadcrumb on every artwork detail page links to it. Pre-existing; fix it if you touch that navigation.
-- The detail page sets `transition:name={`art-${slug}`}` on its first image, but `WorkCard.astro` renders a plain `<img>` with no matching name, so that morph currently has no counterpart and only the 300ms root fade runs.
+**The portfolio grid is on the homepage (`/`), not `/portfolio`.** `index.astro` renders the hero, the `featured` grid, and the full filterable grid. There is no `src/pages/portfolio/index.astro`; `astro.config.mjs` redirects `/portfolio` to `/`, which keeps the breadcrumb on artwork detail pages and old inbound links working.
 
 ### Homepage filter
 
@@ -72,10 +68,10 @@ Because `getImage()` is called at build time in `index.astro`, thumbnails are pr
 **Tailwind v4, configured in CSS — not JS.** Read `.claude/skills/tailwind/SKILL.md` before writing classes; it documents the tokens and conventions in detail. The essentials:
 
 - Tailwind is wired via the `@tailwindcss/vite` plugin in `astro.config.mjs`, **not** the Astro Tailwind integration.
-- The theme is an `@theme { … }` block in **`src/style/base.css`** (imported by `Layout.astro` as `@styles/base.css`). `tailwind.config.mjs` exists but is vestigial and empty — **do not add tokens there**; add them to `@theme`.
-- Design tokens: a paper/ink palette (`paper`, `ink`, `ink-2`, `ink-3`, `line`, `line-2`), Klein-blue `accent`; fonts `font-serif` (EB Garamond body), `font-display` (Cormorant Garamond headings), `font-mono` (IBM Plex Mono labels); extra type steps `text-2xs`, `text-3xs`, `text-display`; `tracking-label`, `tracking-label-wide`.
+- The theme is an `@theme { … }` block in **`src/style/base.css`** (imported by `Layout.astro` as `@styles/base.css`). There is no JS Tailwind config; add tokens to `@theme`.
+- Design tokens: a paper/ink palette (`paper`, `ink`, `ink-2`, `ink-3`, `line`, `line-2`), Klein-blue `accent`; fonts `font-serif` (EB Garamond body), `font-display` (Cormorant Garamond headings), `font-mono` (IBM Plex Mono labels); extra type steps `text-2xs`, `text-display`; `tracking-label`.
 - A base-layer rule sets the **default border colour to `line`**, so a bare `border` utility draws the design's hairline instead of `currentColor`.
-- Helper classes in `base.css`: `.container`, `.container-narrow`, `.btn`, `.eyebrow`, `.mono-label`, `.filter-btn`, `.body-font`.
+- Helper classes in `base.css`: `.container`, `.container-narrow`, `.btn`, `.eyebrow`, `.mono-label`, `.filter-btn`.
 - **Use utility classes.** `<style>` blocks are only for what Tailwind cannot express — pseudo-elements, descendant/parent-state selectors, the SVG paper-grain data URI, and `transform`-shorthand animations (which must stay raw CSS, since v4's `translate-*`/`scale-*` compile to separate properties that `transition-transform` would not animate). Component `<style>` blocks reach the tokens with `@reference '@styles/base.css'`.
 - **No dark mode** — no `dark:` variants anywhere, and none are defined.
 

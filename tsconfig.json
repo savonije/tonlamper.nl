@@ -11,11 +11,6 @@
 			"@styles/*": ["./src/style/*"],
 			"@utils/*": ["./src/utils/*"]
 		},
-		"jsx": "preserve",
-		"plugins": [
-			{
-				"name": "@astrojs/ts-plugin"
-			}
-		]
+		"jsx": "preserve"
 	}
 }

@@ -17,16 +17,17 @@ const isActive = (href: string) =>
 <div class="lg:hidden">
 	<button
 		type="button"
-		data-menu-open
+		popovertarget="main-menu"
 		class="text-ink text-3xl"
 		aria-label="Open menu"
-		aria-expanded="false"
 	>
 		☰
 	</button>
 </div>
 
-<nav data-menu class="main-menu closed" aria-label="Hoofdmenu">
+<!-- popover gives Escape, click-outside and aria-expanded natively; the
+	ClientRouter swap removes the open nav, so links need no close handler -->
+<nav id="main-menu" popover class="main-menu" aria-label="Hoofdmenu">
 	{links.map((link, i) => (
 		<a
 			href={link.href}
@@ -42,7 +43,8 @@ const isActive = (href: string) =>
 
 	<button
 		type="button"
-		data-menu-close
+		popovertarget="main-menu"
+		popovertargetaction="hide"
 		class="text-ink absolute top-5 right-5 text-3xl lg:hidden"
 		aria-label="Sluit menu"
 	>
@@ -50,55 +52,16 @@ const isActive = (href: string) =>
 	</button>
 </nav>
 
-<script>
-	const closeMenu = () => {
-		const nav = document.querySelector('[data-menu]')
-		const openBtn = document.querySelector('[data-menu-open]')
-		nav?.classList.add('closed')
-		nav?.classList.remove('open')
-		openBtn?.classList.remove('hidden')
-		openBtn?.setAttribute('aria-expanded', 'false')
-	}
-
-	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape') closeMenu()
-	})
-
-	document.addEventListener('click', (e) => {
-		const nav = document.querySelector('[data-menu]')
-		const openBtn = document.querySelector('[data-menu-open]')
-		const target = e.target as Node
-		if (nav && openBtn && !nav.contains(target) && !openBtn.contains(target)) {
-			closeMenu()
-		}
-	})
-
-	const bindMenu = () => {
-		const nav = document.querySelector('[data-menu]')
-		const openBtn = document.querySelector<HTMLElement>('[data-menu-open]')
-		if (!nav || !openBtn) return
-
-		openBtn.addEventListener('click', () => {
-			nav.classList.add('open')
-			nav.classList.remove('closed')
-			openBtn.classList.add('hidden')
-			openBtn.setAttribute('aria-expanded', 'true')
-		})
-		nav.querySelector('[data-menu-close]')?.addEventListener('click', closeMenu)
-		nav
-			.querySelectorAll('a')
-			.forEach((a) => a.addEventListener('click', closeMenu))
-	}
-	document.addEventListener('astro:page-load', bindMenu)
-</script>
-
 <style>
 	@reference '@styles/base.css';
 
+	/* `flex` beats the UA's display:none for a closed popover, so the nav stays
+	   rendered: off-canvas on mobile (slides in when open), inline on desktop.
+	   left-auto undoes the UA's inset:0. */
 	.main-menu {
-		@apply bg-paper fixed top-0 right-0 z-50 flex h-full w-[90%] translate-x-full flex-col justify-center gap-0 p-10 shadow-lg transition-transform md:bg-transparent lg:relative lg:h-auto lg:w-auto lg:translate-x-0 lg:flex-row lg:items-baseline lg:justify-end lg:gap-8 lg:p-0 lg:shadow-none;
+		@apply bg-paper fixed top-0 right-0 left-auto z-50 flex h-full w-[90%] translate-x-full flex-col justify-center gap-0 p-10 shadow-lg transition-transform md:bg-transparent lg:relative lg:h-auto lg:w-auto lg:translate-x-0 lg:flex-row lg:items-baseline lg:justify-end lg:gap-8 lg:p-0 lg:shadow-none;
 
-		&.open {
+		&:popover-open {
 			@apply translate-x-0;
 		}
 

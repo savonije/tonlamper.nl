@@ -9,14 +9,9 @@ const entries = (await getCollection('biografie')).sort(
 type Group = { year: string; items: string[] }
 const groups: Group[] = []
 for (const { data: e } of entries) {
-	const last = groups[groups.length - 1]
-	if (e.year && (!last || last.year !== e.year)) {
-		groups.push({ year: e.year, items: [e.text] })
-	} else if (last) {
-		last.items.push(e.text)
-	} else {
-		groups.push({ year: e.year, items: [e.text] })
-	}
+	const last = groups.at(-1)
+	if (last && (!e.year || last.year === e.year)) last.items.push(e.text)
+	else groups.push({ year: e.year, items: [e.text] })
 }
 
 groups.reverse()

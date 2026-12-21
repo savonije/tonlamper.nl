@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets'
 import { getCollection, type CollectionEntry } from 'astro:content'
 import Layout from '@layouts/Layout.astro'
 import WorkCard from '@components/WorkCard.astro'
-import { getPortfolioImage } from '@utils/portfolioImages'
+import { getAssetImage } from '@utils/assetImages'
 import { categories } from '@utils/constants'
 
 const artworks = (await getCollection('artworks')).sort(
@@ -18,7 +18,7 @@ const aspectClass = ({ width, height }: { width: number; height: number }) => {
 
 const toCard = async (entry: CollectionEntry<'artworks'>, maxWidth: number) => {
 	const { slug, name, category, images } = entry.data
-	const src = getPortfolioImage(images[0].src)
+	const src = getAssetImage(images[0].src)
 	const width = Math.min(src.width, maxWidth)
 	const thumb = await getImage({ src, width, quality: 72, format: 'webp' })
 	return {
@@ -156,10 +156,3 @@ const works = await Promise.all(
 	}
 	document.addEventListener('astro:page-load', initFilter)
 </script>
-
-<style>
-	@reference '@styles/base.css';
-	.work:hover .work__plate {
-		box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.5);
-	}
-</style>

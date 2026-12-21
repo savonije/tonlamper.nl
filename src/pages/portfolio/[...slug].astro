@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets'
 import { getCollection } from 'astro:content'
 import Layout from '@layouts/Layout.astro'
-import { getPortfolioImage } from '@utils/portfolioImages'
+import { getAssetImage } from '@utils/assetImages'
 
 export async function getStaticPaths() {
 	const artworks = await getCollection('artworks')
@@ -16,14 +16,13 @@ export async function getStaticPaths() {
 }
 
 const { name, images, text } = Astro.props
-const { slug } = Astro.params
 const title = `Ton Lamper - ${name}`
 const isRow = images.length > 1
 
 // Large webp per image for the lightbox, capped so a print scan doesn't ship raw
 const works = await Promise.all(
 	images.map(async ({ src, title, text }) => {
-		const img = getPortfolioImage(src)
+		const img = getAssetImage(src)
 		const full = await getImage({
 			src: img,
 			width: Math.min(img.width, 2400),
@@ -94,7 +93,6 @@ const works = await Promise.all(
 								? 'block h-[min(70vh,720px)] w-auto'
 								: 'block h-auto max-h-[800px] w-auto'
 						}
-						transition:name={i === 0 ? `art-${slug}` : undefined}
 					/>
 				</button>
 				{(title || text) && (
@@ -189,31 +187,18 @@ const works = await Promise.all(
 		track.addEventListener('scroll', syncProgress, { passive: true })
 		syncProgress()
 
-		// Mouse drag with momentum; touch and trackpads keep native scrolling.
+		// Mouse drag; touch and trackpads keep native scrolling.
 		let startX = 0
 		let startScroll = 0
-		let lastX = 0
-		let lastT = 0
-		let velocity = 0
 		let dragging = false
 		let moved = false
-		let frame = 0
-
-		const glide = () => {
-			velocity *= 0.95
-			track.scrollLeft -= velocity
-			if (Math.abs(velocity) > 0.3) frame = requestAnimationFrame(glide)
-		}
 
 		track.addEventListener('pointerdown', (e) => {
 			if (e.pointerType !== 'mouse' || e.button !== 0) return
-			cancelAnimationFrame(frame)
 			dragging = true
 			moved = false
-			startX = lastX = e.clientX
+			startX = e.clientX
 			startScroll = track.scrollLeft
-			lastT = e.timeStamp
-			velocity = 0
 		})
 
 		track.addEventListener('pointermove', (e) => {
@@ -222,24 +207,10 @@ const works = await Promise.all(
 				moved = true
 				track.setPointerCapture(e.pointerId)
 			}
-			if (!moved) return
-			const dt = Math.max(e.timeStamp - lastT, 1)
-			// px per 16ms frame, so the glide loop can reuse it directly
-			velocity = ((e.clientX - lastX) / dt) * 16
-			lastX = e.clientX
-			lastT = e.timeStamp
-			track.scrollLeft = startScroll - (e.clientX - startX)
+			if (moved) track.scrollLeft = startScroll - (e.clientX - startX)
 		})
 
-		const release = () => {
-			if (!dragging) return
-			dragging = false
-			if (
-				moved &&
-				!window.matchMedia('(prefers-reduced-motion: reduce)').matches
-			)
-				frame = requestAnimationFrame(glide)
-		}
+		const release = () => (dragging = false)
 		track.addEventListener('pointerup', release)
 		track.addEventListener('pointercancel', release)
 

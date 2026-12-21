@@ -2,12 +2,10 @@
 import { Image } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 
-export interface Props {
+interface Props {
 	images?: { src: ImageMetadata; alt?: string }[]
 	title: string
-	locationLabel?: string
 	location: string
-	dateLabel?: string
 	date: string
 	description?: string
 	linkUrl?: string
@@ -18,9 +16,7 @@ export interface Props {
 const {
 	images = [],
 	title,
-	locationLabel = 'Locatie',
 	location,
-	dateLabel = 'Datum',
 	date,
 	description,
 	linkUrl,
@@ -122,11 +118,11 @@ const navClass =
 
 			<dl class={metaClass}>
 				<div class="border-t pt-4">
-					<dt class="mono-label mb-2">{dateLabel}</dt>
+					<dt class="mono-label mb-2">Datum</dt>
 					<dd class="text-ink leading-relaxed">{date}</dd>
 				</div>
 				<div class="border-t pt-4">
-					<dt class="mono-label mb-2">{locationLabel}</dt>
+					<dt class="mono-label mb-2">Locatie</dt>
 					<dd class="text-ink leading-relaxed">{location}</dd>
 				</div>
 				{description && (

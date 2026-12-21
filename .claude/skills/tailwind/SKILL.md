@@ -2,8 +2,8 @@
 name: tailwind
 description: >-
   Use whenever writing or editing Tailwind utility classes in this repo's .astro,
-  .vue, or .css files. This is a Tailwind v4 project (config lives in CSS, not
-  tailwind.config.mjs) — the theme is defined in an `@theme` block in
+  .vue, or .css files. This is a Tailwind v4 project (config lives in CSS, there is
+  no tailwind.config.mjs) — the theme is defined in an `@theme` block in
   src/style/base.css. Enforces using the project's EXISTING theme tokens (the
   paper/ink palette, accent, custom text sizes, tracking) and the standard utility
   scale instead of inventing arbitrary values or hardcoding hex. Don't assume or
@@ -21,8 +21,7 @@ reach for them first, every time.
 
 - **Tailwind v4**, integrated via the `@tailwindcss/vite` plugin (see `astro.config.mjs`),
   **not** the Astro Tailwind integration.
-- **The config lives in CSS, not JS.** `tailwind.config.mjs` exists but is essentially
-  empty (`theme: { extend: {} }`) — ignore it. Tailwind is imported with
+- **The config lives in CSS, not JS.** There is no `tailwind.config.mjs`. Tailwind is imported with
   `@import 'tailwindcss'` at the top of **`src/style/base.css`**, and the theme lives in
   an **`@theme { … }`** block in that same file.
 - **No class prefix.** Use plain utilities (`flex`, `text-sm`, `bg-paper`).
@@ -83,9 +82,9 @@ Currently defined custom tokens (confirm against `src/style/base.css` before use
   `accent` (Klein blue #002fa7), `line` / `line-2` (hairline borders). Generates
   `bg-/text-/border-*` etc. `border` with no color defaults to `line` (set in
   `@layer base`).
-- **Type extras:** `text-2xs` (11.5px), `text-3xs` (10.5px), `text-display` (42px,
+- **Type extras:** `text-2xs` (11.5px), `text-display` (42px,
   sits between `text-3xl` and `text-5xl`).
-- **Tracking:** `tracking-label` (0.13em), `tracking-label-wide` (0.22em) for uppercase
+- **Tracking:** `tracking-label` (0.13em) for uppercase
   mono labels.
 
 The default Tailwind palette and scale (`text-3xl`, `gap-2.5`, `max-w-3xl`, …) is also

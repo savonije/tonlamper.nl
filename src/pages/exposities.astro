@@ -15,15 +15,11 @@ const exposities = (
 ).sort((a, b) => Number(a.id) - Number(b.id))
 
 const toItem = ({
-	data: { imageSrc, imageAlt, images, ...rest }
-}: (typeof exposities)[number]) => {
-	const sources = images ?? (imageSrc ? [{ src: imageSrc, alt: imageAlt }] : [])
-
-	return {
-		...rest,
-		images: sources.map(({ src, alt }) => ({ src: getAssetImage(src), alt }))
-	}
-}
+	data: { images = [], ...rest }
+}: (typeof exposities)[number]) => ({
+	...rest,
+	images: images.map(({ src, alt }) => ({ src: getAssetImage(src), alt }))
+})
 
 const items = exposities.filter((e) => e.data.endDate >= today).map(toItem)
 const pastItems = exposities.filter((e) => e.data.endDate < today).map(toItem)

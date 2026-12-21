@@ -17,14 +17,12 @@
 
 	/* Micro label type scale (smaller than the default text-xs / 12px) */
 	--text-2xs: 0.71875rem; /* 11.5px — mono eyebrow labels & CTA links */
-	--text-3xs: 0.65625rem; /* 10.5px — definition-list term labels */
 
 	/* Display heading size between text-3xl and text-5xl */
 	--text-display: 2.625rem; /* 42px */
 
 	/* Letter-spacing for uppercase mono labels */
 	--tracking-label: 0.13em;
-	--tracking-label-wide: 0.22em;
 }
 
 /*
@@ -71,9 +69,7 @@ body::after {
 
 h1,
 h2,
-h3,
-h4,
-h5 {
+h3 {
 	@apply font-display text-ink mb-[0.6em] leading-[1.05] font-medium tracking-[-0.01em] text-balance;
 }
 
@@ -87,10 +83,6 @@ h2 {
 
 h3 {
 	@apply text-2xl;
-}
-
-h4 {
-	@apply text-xl;
 }
 
 strong,
@@ -141,10 +133,6 @@ a {
 }
 .eyebrow::before {
 	@apply bg-accent h-[1.5px] w-[18px] flex-none content-[''];
-}
-
-.body-font {
-	@apply font-serif;
 }
 
 /* Filter toggle: mono label with an accent underline that grows when active */
