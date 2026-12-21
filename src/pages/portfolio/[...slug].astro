@@ -63,7 +63,7 @@ const works = await Promise.all(
 	<div
 		class={
 			isRow
-				? 'mx-[calc(50%-50vw)] flex cursor-grab [scrollbar-width:none] items-start gap-8 overflow-x-auto overscroll-x-contain px-6 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+				? 'mx-[calc(50%-50vw)] flex cursor-grab [scrollbar-width:none] items-start gap-8 overflow-x-auto overflow-y-hidden overscroll-x-contain px-6 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
 				: 'flex justify-center'
 		}
 		data-drag={isRow || undefined}
